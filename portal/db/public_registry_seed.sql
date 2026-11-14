@@ -1,0 +1,48 @@
+-- Seed: the 6 certified records from the approved design.
+-- Safe to import multiple times (stable registry_code keys).
+INSERT INTO `public_registry_documents`
+  (registry_code, category, title, summary, provisions, file_format, file_size_label, page_count, page_label, publish_label, signatory, extract_text, sort_order, is_published)
+VALUES
+  ('KYEDI-CONST-2025-v1', 'constitution', 'KYEDI Official Constitution & Bylaws 2025',
+   'The supreme governing charter of KYEDI establishing member classes, mandatory UGX 5,000 monthly savings, enterprise dividend structures, and ethical safeguarding protocols.',
+   'Article 4: Membership Categories & UGX 5,000 admission\nArticle 8: Enterprise operations & 70% direct worker wage',
+   'PDF', '1.4 MB', 24, '24 Pages', 'January 2025', 'General Assembly',
+   'EXTRACT - KYEDI Official Constitution & Bylaws 2025 (KYEDI-CONST-2025-v1).\n\nArticle 4 - Membership: four categories (Full, Associate, Honorary, Trustees). Full Members pay a one-time admission fee of UGX 5,000 and save a minimum of UGX 5,000 monthly.\n\nArticle 8 - Enterprise: lawful income-generating activities with 70% direct wage pay to youth workers, 15% equipment fund, 15% reserve.\n\nArticle 8.11 - Trustees (3-5) are custodians of the mission and assets.\n\nFull certified copy available at the KYEDI Secretariat during public hours (Monday-Friday, 9:00 AM - 4:00 PM EAT).',
+   10, 1),
+  ('GA-RES-2025-004', 'resolutions', 'General Assembly Resolution GA-RES-2025-004 on Fund Custody',
+   'Binding governance mandate authorizing Treasurer Ssenabulya David to maintain physical temporary custody of initiative funds in a dual-key safe with signed vouchers.',
+   'Strict separation between operational revenues and member savings\nMandatory monthly cash reconciliation by the Executive Committee',
+   'PDF', '480 KB', 6, '6 Pages', 'January 2025', 'General Assembly',
+   'EXTRACT - General Assembly Resolution GA-RES-2025-004.\n\nThe General Assembly authorises temporary physical custody of initiative funds under dual-key control with signed vouchers for every movement.\n\nStrict separation between operational revenues and member savings is mandatory. Monthly cash reconciliation is performed by the Executive Committee.\n\nFull certified copy available at the KYEDI Secretariat during public hours.',
+   20, 1),
+  ('KYEDI-AUD-2026-Q3', 'audit', 'Quarterly Financial & Member Savings Audit Report (Q3 2026)',
+   'Verified accounting statements covering cashbook receipts, enterprise gross margins, zero unvouched expenses, and 100% reconciliation of member savings accounts.',
+   'Total Member Savings Pool: UGX 1,445,000 reconciled\nEnterprise Gross Revenue: UGX 3,425,000 across 5 active units',
+   'PDF', '890 KB', 14, '14 Pages', 'September 2026', 'Board of Directors',
+   'EXTRACT - Quarterly Financial & Member Savings Audit Report Q3 2026 (KYEDI-AUD-2026-Q3).\n\nTotal Member Savings Pool: UGX 1,445,000 - fully reconciled. Enterprise Gross Revenue: UGX 3,425,000 across 5 active units. Zero unvouched expenses.\n\nFigures are published only after Board review. Full certified copy available at the KYEDI Secretariat during public hours.',
+   30, 1),
+  ('KYEDI-FORM-MBR-2026', 'forms', 'Offline Membership Application & Guarantor Form',
+   'Standard 2-page printable form for rural youth applying for membership who lack internet access. Includes Next of Kin and Local Council (LC1) recommendation sections.',
+   'Section A: Youth biodata & Kyankwanzi residence verification\nSection B: Chosen enterprise training track',
+   'PDF', '320 KB', 2, '2 Pages', 'Revised July 2026', 'General Secretary',
+   'EXTRACT - Offline Membership Application & Guarantor Form (KYEDI-FORM-MBR-2026).\n\nSection A: Youth biodata, Kyankwanzi residence verification, Next of Kin, LC1 recommendation.\n\nSection B: Chosen enterprise training track (poultry, brick production, agro-services, digital bureau).\n\nDo not submit a NIN through the website - use the official registration process. Collect the printed form at the Secretariat.',
+   40, 1),
+  ('KYEDI-GUIDE-VET-02', 'handbooks', 'Poultry Bio-Security & Layer Vaccine Guide for Youth Farmers',
+   'Step-by-step practical manual for rural poultry caretakers covering Newcastle disease eye drops, Gumboro timing, drinking water sanitization, and egg candling techniques.',
+   'Day 1 to Week 20 layer feeding and lighting schedule\nVaccination calendar using cold-chain thermos flasks',
+   'PDF', '2.1 MB', 18, '18 Pages', 'August 2026', 'Enterprise Desk',
+   'EXTRACT - Poultry Bio-Security & Layer Vaccine Guide (KYEDI-GUIDE-VET-02).\n\nDay 1 to Week 20 layer feeding and lighting schedule. Vaccination calendar (Newcastle eye drops, Gumboro timing) using cold-chain thermos flasks. Drinking water sanitization, footbath biosecurity, egg candling and grading.\n\nFull handbook available at the Secretariat and demonstration farm.',
+   50, 1),
+  ('KYEDI-GUIDE-BRK-01', 'handbooks', 'Eco-Brick Kiln Firing & Fuel Optimization Manual',
+   'Technical instructions for youth masons detailing clay conditioning, dual-mould steel pressing, sun-drying shed arrangements, and coffee-husk fuel kiln stacking.',
+   'Clay plasticity ratios and dampness testing without lab equipment\n4-day gradual cooling protocol preventing micro-fractures',
+   'PDF', '1.8 MB', 12, '12 Pages', 'June 2026', 'Enterprise Desk',
+   'EXTRACT - Eco-Brick Kiln Firing & Fuel Optimization Manual (KYEDI-GUIDE-BRK-01).\n\nClay plasticity ratios and dampness testing without lab equipment. Dual-mould steel pressing, sun-drying shed arrangements, coffee-husk fuel kiln stacking. 4-day gradual cooling protocol preventing micro-fractures.\n\nFull manual available at the Secretariat and demonstration site.',
+   60, 1)
+ON DUPLICATE KEY UPDATE
+  category = VALUES(category), title = VALUES(title), summary = VALUES(summary),
+  provisions = VALUES(provisions), file_format = VALUES(file_format),
+  file_size_label = VALUES(file_size_label), page_count = VALUES(page_count),
+  page_label = VALUES(page_label), publish_label = VALUES(publish_label),
+  signatory = VALUES(signatory), extract_text = VALUES(extract_text),
+  sort_order = VALUES(sort_order);

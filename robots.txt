@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /includes/
+Disallow: /portal/
+Disallow: /contact.php?

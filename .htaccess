@@ -1,0 +1,39 @@
+# =====================================================================
+# KYEDI PUBLIC WEBSITE - site root
+# On InfinityFree, upload the CONTENTS of this folder into htdocs/.
+#   /          -> public website (these files)
+#   /portal/   -> authenticated KMES application (login required)
+# =====================================================================
+Options -Indexes -MultiViews
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Uncomment after confirming HTTPS works on the live domain:
+  # RewriteCond %{HTTPS} off
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Hide dotfiles, backups, SQL dumps, logs and notes everywhere, including /portal/.
+<FilesMatch "(^\.|\.(env|ini|log|sql|bak|md|phps)$)">
+  Require all denied
+</FilesMatch>
+<Files "robots.txt">
+  Require all granted
+</Files>
+
+# Friendly error pages (optional). ErrorDocument paths are DOCROOT-relative,
+# so they differ between a docroot install (InfinityFree) and a /kmes
+# subfolder install (local XAMPP). Left off by default so this one file works
+# in both places. For InfinityFree uncomment:
+# ErrorDocument 403 /portal/errors/403.php
+# ErrorDocument 404 /portal/errors/404.php
+# ErrorDocument 500 /portal/errors/500.php
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>

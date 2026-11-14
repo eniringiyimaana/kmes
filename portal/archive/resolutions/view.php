@@ -1,0 +1,23 @@
+<?php
+require_once __DIR__ . '/../includes/page_start.php';
+$db = Database::getInstance();
+$id = (int)($_GET['id'] ?? 0);
+if (!$id) { header('Location: ' . BASE_URL . '/resolutions/index.php'); exit; }
+
+$stmt = $db->prepare("SELECT r.*, CONCAT(m.first_name, ' ', m.last_name) as proposer_name, CONCAT(m2.first_name, ' ', m2.last_name) as seconded_name, mt.meeting_title FROM resolutions r LEFT JOIN members m ON r.proposed_by = m.id LEFT JOIN members m2 ON r.seconded_by = m2.id LEFT JOIN meetings mt ON r.meeting_id = mt.id WHERE r.id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$resolution = $stmt->get_result()->fetch_assoc();
+
+if (!$resolution) { $_SESSION['flash_message'] = "Resolution not found."; $_SESSION['flash_type'] = 'error'; header('Location: ' . BASE_URL . '/resolutions/index.php'); exit; }
+
+$can_edit = $auth->hasPermission('resolutions.edit');
+$action_items = $db->query("SELECT rai.*, CONCAT(m.first_name, ' ', m.last_name) as responsible_name FROM resolution_action_items rai LEFT JOIN members m ON rai.responsible_person_id = m.id WHERE rai.resolution_id = $id");
+
+ob_start(); ?>
+<div class="mb-6"><a href="<?php echo BASE_URL; ?>/resolutions/index.php" class="text-gray-500 hover:text-gray-700"><i class="fa-solid fa-arrow-left"></i> Back</a><div class="flex items-center justify-between mt-4"><div><h1 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-gavel"></i> <?php echo htmlspecialchars($resolution['title']); ?></h1><p class="text-gray-500 text-sm">Resolution #<?php echo htmlspecialchars($resolution['resolution_number']); ?></p></div><?php if ($can_edit): ?><a href="<?php echo BASE_URL; ?>/resolutions/edit.php?id=<?php echo $resolution['id']; ?>" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"><i class="fa-solid fa-pencil"></i> Edit</a><?php endif; ?></div></div>
+
+<div class="bg-white rounded-lg border border-gray-200 p-6 mb-6"><div class="grid grid-cols-1 md:grid-cols-5 gap-6"><div class="text-center"><p class="text-2xl font-bold text-green-600"><?php echo $resolution['vote_for']; ?></p><p class="text-sm text-gray-500">For</p></div><div class="text-center"><p class="text-2xl font-bold text-red-600"><?php echo $resolution['vote_against']; ?></p><p class="text-sm text-gray-500">Against</p></div><div class="text-center"><p class="text-2xl font-bold text-gray-600"><?php echo $resolution['vote_abstain']; ?></p><p class="text-sm text-gray-500">Abstain</p></div><div class="text-center"><p class="text-2xl font-bold text-blue-600"><?php echo ucfirst($resolution['decision']); ?></p><p class="text-sm text-gray-500">Decision</p></div><div class="text-center"><p class="text-2xl font-bold text-amber-600"><?php echo ucfirst($resolution['status']); ?></p><p class="text-sm text-gray-500">Status</p></div></div></div>
+
+<div class="bg-white rounded-lg border border-gray-200 p-6"><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="space-y-4"><h3 class="font-semibold text-gray-800 border-b pb-2">Resolution Details</h3><div class="grid grid-cols-2 gap-4 text-sm"><div><span class="text-gray-500">Type:</span><p class="font-medium"><?php echo ucfirst($resolution['resolution_type']); ?></p></div><div><span class="text-gray-500">Proposed By:</span><p class="font-medium"><?php echo htmlspecialchars($resolution['proposer_name'] ?? '-'); ?></p></div><div><span class="text-gray-500">Effective Date:</span><p class="font-medium"><?php echo formatDate($resolution['effective_date'] ?? null); ?></p></div><div><span class="text-gray-500">Review Date:</span><p class="font-medium"><?php echo formatDate($resolution['review_date'] ?? null); ?></p></div><div class="col-span-2"><span class="text-gray-500">Description:</span><p class="font-medium"><?php echo nl2br(htmlspecialchars($resolution['description'] ?? '-')); ?></p></div></div></div><div class="space-y-4"><h3 class="font-semibold text-gray-800 border-b pb-2">Action Items</h3><?php if ($action_items && $action_items->num_rows > 0): ?><div class="space-y-2"><?php while($ai = $action_items->fetch_assoc()):?><div class="p-2 bg-gray-50 rounded"><p class="text-sm font-medium"><?php echo htmlspecialchars($ai['action_description']); ?></p><p class="text-xs text-gray-500">Responsible: <?php echo htmlspecialchars($ai['responsible_name'] ?? '-'); ?> | Due: <?php echo formatDate($ai['deadline'] ?? null); ?></p></div><?php endwhile;?></div><?php else: ?><p class="text-gray-500 text-sm">No action items yet.</p><?php endif; ?></div></div></div>
+<?php $content = ob_get_clean(); renderPage('View Resolution', 'Resolution details', $content); ?>

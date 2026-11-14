@@ -1,0 +1,2 @@
+# Internal PHP include files are never requested over HTTP - only via require.
+Require all denied

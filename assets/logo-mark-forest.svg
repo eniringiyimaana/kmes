@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="KYEDI">
+  <title>KYEDI</title>
+  <rect x=".7" y=".7" width="62.6" height="62.6" rx="17" fill="#123b36" stroke="#092b28" stroke-opacity=".3" stroke-width="1.4"/>
+  <g transform="translate(12.5 14) scale(.36)" fill="none" stroke="#f3c969" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 11V89M11 46 53.8 7.4M11 56 53.7 92.8"/>
+  </g>
+  <path d="M48 11.6Q49.35 15.65 53.4 17Q49.35 18.35 48 22.4Q46.65 18.35 42.6 17Q46.65 15.65 48 11.6Z" fill="#f3c969"/>
+</svg>

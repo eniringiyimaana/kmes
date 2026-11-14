@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 64" width="218" height="64" role="img" aria-label="KYEDI">
+  <title>KYEDI — Kisala Youth Enterprise &amp; Development Initiative</title>
+  <rect x=".7" y=".7" width="62.6" height="62.6" rx="17" fill="#f3c969" stroke="#123b36" stroke-opacity=".2" stroke-width="1.4"/>
+  <g transform="translate(12.5 14) scale(.36)" fill="none" stroke="#123b36" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 11V89M11 46 53.8 7.4M11 56 53.7 92.8"/>
+  </g>
+  <path d="M48 11.6Q49.35 15.65 53.4 17Q49.35 18.35 48 22.4Q46.65 18.35 42.6 17Q46.65 15.65 48 11.6Z" fill="#123b36"/>
+  <g transform="translate(86 15) scale(.34)" fill="none" stroke="#123b36" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <g><path d="M11 11V89M11 46 53.8 7.4M11 56 53.7 92.8"/></g>
+    <g transform="translate(88 0)"><path d="M6.1 9.2 31 47M55.9 9.2 31 47M31 47V89"/></g>
+    <g transform="translate(176 0)"><path d="M11 11V89M11 11H47M11 50H42M11 89H47"/></g>
+    <g transform="translate(260 0)"><path d="M11 11V89M24 11A39 39 0 0 1 24 89"/></g>
+    <g transform="translate(360 0)"><path d="M11 11V89"/></g>
+  </g>
+</svg>

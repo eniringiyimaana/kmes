@@ -1,0 +1,11 @@
+# =====================================================================
+# KMES internal application (/portal/)
+# Every page here is gated by includes/page_start.php -> Auth::requireLogin().
+# Site-wide hardening lives in the parent .htaccess at the document root.
+# =====================================================================
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "^(\.env|\.git|composer\.(json|lock)|.*\.(sql|log|txt|bak)$)">
+  Require all denied
+</FilesMatch>
