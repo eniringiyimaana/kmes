@@ -186,6 +186,12 @@ render_public_header(
     </div>
 </div>
 
+<div class="mp-mission">
+    <div class="container">
+        <p><strong>How this supports our mission.</strong> KYEDI operates this booking desk as part of its non-profit youth-enterprise mission. Orders pay direct, verified wages to youth workers; any income retained by KYEDI is used to sustain the training, savings and enterprise activities described on this site. Governance documents and certified extracts are available in the <a href="<?php echo e(public_url('program-dashboard.php') . '#registry'); ?>">Public Accountability Registry</a>.</p>
+    </div>
+</div>
+
 <section class="mp-body" data-marketplace>
     <div class="container">
         <?php if ($success): ?>

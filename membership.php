@@ -32,6 +32,10 @@ $openCount = count($openings);
 $formErrors = [];
 $formSuccess = false;
 $formOld = ['full_name' => '', 'gender' => 'Male', 'phone' => '', 'email' => '', 'village' => '', 'pathway' => 'Enterprise Team Lead / Captain', 'target_role' => '', 'availability' => 'Contract Shifts (Flexible call-up based on field jobs)', 'skills' => '', 'motivation' => ''];
+$requestedRole = public_clean_text((string) ($_GET['role'] ?? ''), 200);
+if ($requestedRole !== '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $formOld['target_role'] = $requestedRole;
+}
 $formToken = public_csrf_token();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['team_application'])) {
     foreach (array_keys($formOld) as $f) {

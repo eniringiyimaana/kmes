@@ -68,7 +68,7 @@ h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
 .announcement-bar { display: none; }
 .site-header { position: sticky; top: 0; z-index: 100; background: var(--forest); border-bottom: 4px solid var(--gold); box-shadow: 0 10px 30px rgba(7, 46, 94, .35); }
 .site-header.is-scrolled { box-shadow: 0 10px 35px rgba(7, 46, 94, .45); }
-.header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
 .brand-mark { display: block; width: 46px; height: 46px; flex: 0 0 auto; }
 .brand-mark-photo { width: auto; height: 52px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 12px; padding: 3px 8px; }
@@ -76,8 +76,8 @@ h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-copy strong { color: var(--white); font-size: 1.15rem; letter-spacing: .11em; }
 .brand-copy small { max-width: 190px; margin-top: 5px; color: #b9cdf0; font-size: .67rem; letter-spacing: .04em; }
-.site-nav { display: flex; align-items: center; gap: 24px; }
-.site-nav > a:not(.button) { position: relative; color: var(--white); font-size: .93rem; font-weight: 700; }
+.site-nav { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; }
+.site-nav > a:not(.button) { position: relative; color: var(--white); font-size: .93rem; font-weight: 700; white-space: nowrap; }
 .site-nav > a:not(.button)::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -8px; height: 2px; background: var(--coral); transition: right .2s ease; }
 .site-nav > a:hover::after, .site-nav > a.active::after { right: 0; }
 .menu-toggle { display: none; }
@@ -631,9 +631,10 @@ h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
     body.menu-open .menu-toggle > span:nth-child(3) { opacity: 0; }
     body.menu-open .menu-toggle > span:nth-child(4) { transform: translateY(-7px) rotate(-45deg); }
     .site-header { backdrop-filter: none; }
-    .site-nav { position: absolute; top: 100%; left: 0; right: 0; z-index: 101; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 16px; height: calc(100dvh - 76px); min-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 30px; background: var(--paper); opacity: 0; pointer-events: none; transform: translateY(-12px); transition: opacity .2s ease, transform .2s ease; }
+    .site-nav { position: absolute; top: 100%; left: 0; right: 0; z-index: 101; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; height: calc(100dvh - 76px); min-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 16px 20px; background: var(--paper); opacity: 0; pointer-events: none; transform: translateY(-12px); transition: opacity .2s ease, transform .2s ease; }
     .site-nav.is-open { opacity: 1; pointer-events: auto; transform: none; }
-    .site-nav > a:not(.button) { padding: 8px 0; font-family: Georgia, serif; font-size: 1.35rem; text-align: left; }
+    .site-nav > a:not(.button) { padding: 15px 4px; color: var(--forest); font-family: Georgia, serif; font-size: 1.1rem; text-align: left; }
+    .site-nav > a:not(.button)::after { display: none; }
     .site-nav .button { align-self: flex-start; margin-top: 10px; }
     .hero-grid, .mission-grid, .impact-grid, .split-grid, .contact-grid { grid-template-columns: 1fr; gap: 50px; }
     .hero h1 { font-size: clamp(3.5rem, 10vw, 5.7rem); }
@@ -717,12 +718,8 @@ h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
     .nav-dropdown:not(.linked-dropdown):focus-within > .dropdown-menu { display: block; }
 }
 @media (max-width: 1120px) {
-    .site-header { background: var(--forest); border-bottom: 4px solid var(--gold); }
-    .site-nav { padding: 0 16px 20px; gap: 0; }
     .site-nav > .nav-link,
     .site-nav > .nav-dropdown { width: 100%; border-bottom: 1px solid var(--line); }
-    .site-nav > a:not(.button) { padding: 15px 4px; color: var(--forest); font-family: Georgia, serif; font-size: 1.1rem; text-align: left; }
-    .site-nav > a:not(.button)::after { display: none; }
     .about-menu { order: 1; }
     .work-menu { order: 2; }
     .where-link { order: 3; }

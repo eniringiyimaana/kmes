@@ -65,7 +65,8 @@ Leave the URL variables empty to auto-detect the domain and subfolder.
   are denied by `media/.htaccess`. `admin/website.php` currently allows
   50 MB per file — check the host's `upload_max_filesize`.
 - Review contact details, privacy wording, gallery photos and partner logos
-  before launch. `gallery.php` still contains Unsplash placeholders.
+  before launch. Reference images in `gallery.php` are labelled until
+  consent-cleared field photos are uploaded.
 
 ## Pages
 
@@ -75,3 +76,15 @@ Leave the URL variables empty to auto-detect the domain and subfolder.
 `reports.php`, `membership.php`, `marketplace.php`, `about.php`,
 `contact.php`, `subscribe.php`, `privacy.php`, `safeguarding.php`,
 `sitemap.php`.
+
+Public service modules: `search.php` (DB-backed public search), `faq.php`,
+`opportunities.php`, `events.php`, `testimonials.php`, `accessibility.php`,
+`cookie-policy.php`, `404.php`, `feed.php` (RSS) and `robots.php` (dynamic
+robots.txt with the correct absolute Sitemap URL).
+
+All public pages load `assets/css/public-extras.css` from the shared header.
+That file holds the semantic colour aliases and the shared component styles so
+older pages and newer modules use the same palette, cards, forms and spacing.
+The header also emits a canonical URL, RSS link, Organization JSON-LD and a
+friendly essential-cookie notice. No outbound email is sent: forms store
+submissions in `public_*` tables for review inside the protected admin area.

@@ -9,6 +9,16 @@ ServerSignature Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Dynamic robots.txt includes the correct absolute Sitemap URL.
+  RewriteRule ^robots\.txt$ robots.php [L]
+
+  # Friendly 404 for public URLs. The staff system keeps its own handling.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !/portal/ [NC]
+  RewriteRule ^ 404.php [L]
+
   # Uncomment after confirming HTTPS works on the live domain:
   # RewriteCond %{HTTPS} off
   # RewriteCond %{HTTP:X-Forwarded-Proto} !https

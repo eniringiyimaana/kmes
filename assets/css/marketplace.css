@@ -201,6 +201,12 @@
 .mp-strip-item strong { color: var(--gold); font-weight: 900; }
 .mp-strip-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; background: rgba(230, 122, 12, .18); color: var(--gold); }
 
+/* Mission disclosure for the commercial activity (Ad Grants requirement). */
+.mp-mission { padding: 16px 0; background: var(--cream); border-bottom: 1px solid var(--line); }
+.mp-mission p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+.mp-mission strong { color: var(--ink); }
+.mp-mission a { color: var(--forest); font-weight: 750; text-decoration: underline; }
+
 @media (max-width: 1040px) {
     .mp-desk { grid-template-columns: 1fr; }
     .mp-calc { position: static; }
@@ -210,6 +216,8 @@
 }
 @media (max-width: 720px) {
     .mp-hero { padding: 60px 0 50px; }
+    .mp-tabs { display: flex; width: 100%; max-width: 100%; flex-wrap: wrap; border-radius: 18px; }
+    .mp-tab { flex: 1 1 100%; justify-content: center; padding: 11px 14px; font-size: .86rem; }
     .mp-grid { grid-template-columns: 1fr; }
     .mp-card, .mp-spec { padding: 26px 22px; }
     .mp-calc-head, .mp-calc-body { padding-inline: 20px; }

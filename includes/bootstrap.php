@@ -107,6 +107,7 @@ function public_site_settings(): array
         'hero_eyebrow' => 'Youth-led · Skills · Savings · Enterprise',
         'hero_title' => 'Young people. Shared opportunity. Sustainable enterprise.',
         'hero_text' => 'KYEDI is a youth-led community organization in Luwuuna Parish, Kisala Sub-County, empowering young people through practical skills, responsible savings, enterprise and collective action.',
+        'hero_video_path' => '',
         'about_summary' => 'KYEDI is a community-based, youth-focused non-profit organisation empowering young people through enterprise, practical skills, savings, innovation and community development.',
         'dashboard_figures_public' => '0',
         'contact_email' => '',
@@ -967,6 +968,159 @@ function public_clean_text(mixed $value, int $maxLength): string
 function public_text_length(string $value): int
 {
     return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
+
+/**
+ * Search only public-facing tables. Internal member, finance, loan and staff
+ * records are never queried from the website.
+ */
+function public_search_results(string $query, int $perType = 8): array
+{
+    $query = trim($query);
+    if ($query === '' || public_text_length($query) < 2) {
+        return [];
+    }
+
+    $database = public_db();
+    if (!$database) {
+        return [];
+    }
+
+    $needle = '%' . $query . '%';
+    $results = [];
+
+    $searchRows = static function (
+        string $table,
+        string $columns,
+        array $likeColumns,
+        string $extraWhere,
+        string $orderBy,
+        string $type,
+        callable $urlBuilder,
+        callable $summaryBuilder,
+        callable $metaBuilder
+    ) use ($database, $needle, $perType, &$results): void {
+        if (!public_table_exists($database, $table)) {
+            return;
+        }
+
+        $likeClauses = [];
+        foreach ($likeColumns as $column) {
+            $likeClauses[] = $column . ' LIKE ?';
+        }
+        $conditions = ['(' . implode(' OR ', $likeClauses) . ')'];
+        if ($extraWhere !== '') {
+            $conditions[] = $extraWhere;
+        }
+
+        $params = array_fill(0, count($likeColumns), $needle);
+        $params[] = max(1, min($perType, 20));
+        $types = str_repeat('s', count($params) - 1) . 'i';
+        $sql = 'SELECT ' . $columns . ' FROM `' . $table . '` WHERE '
+            . implode(' AND ', $conditions) . ' ORDER BY ' . $orderBy . ' LIMIT ?';
+
+        try {
+            $statement = $database->prepare($sql);
+            if (!$statement) {
+                return;
+            }
+            $statement->bind_param($types, ...$params);
+            $statement->execute();
+            $rows = $statement->get_result();
+            if (!($rows instanceof mysqli_result)) {
+                return;
+            }
+            while ($row = $rows->fetch_assoc()) {
+                $url = (string) $urlBuilder($row);
+                if ($url === '') {
+                    continue;
+                }
+                $results[] = [
+                    'type' => $type,
+                    'title' => public_clean_text((string) ($row['title'] ?? $row['registry_code'] ?? 'Result'), 160),
+                    'summary' => public_clean_text((string) $summaryBuilder($row), 260),
+                    'meta' => public_clean_text((string) $metaBuilder($row), 120),
+                    'url' => $url,
+                ];
+            }
+        } catch (Throwable $exception) {
+            error_log('Public search skipped ' . $table . ': ' . $exception->getMessage());
+        }
+    };
+
+    $searchRows(
+        'public_updates',
+        'slug,title,excerpt,content,category,published_at',
+        ['title', 'excerpt', 'content', 'category'],
+        "status = 'published' AND published_at IS NOT NULL AND published_at <= NOW()",
+        'published_at DESC',
+        'Story',
+        static fn (array $row): string => public_story_url((string) $row['slug']),
+        static fn (array $row): string => (string) ($row['excerpt'] ?? ''),
+        static fn (array $row): string => (string) ($row['category'] ?? '') . ' · ' . public_date((string) ($row['published_at'] ?? ''))
+    );
+
+    $searchRows(
+        'public_programs',
+        'title,description,features,category,status_label',
+        ['title', 'description', 'features', 'category'],
+        'is_active = 1',
+        'sort_order ASC, id ASC',
+        'Programme',
+        static fn (array $row): string => public_url('work.php#kyedi-pathway'),
+        static fn (array $row): string => (string) ($row['description'] ?? ''),
+        static fn (array $row): string => (string) ($row['status_label'] ?? 'Active')
+    );
+
+    $searchRows(
+        'public_registry_documents',
+        'registry_code,title,summary,category,extract_text',
+        ['title', 'registry_code', 'summary', 'extract_text'],
+        'is_published = 1',
+        'sort_order ASC, id ASC',
+        'Registry',
+        static fn (array $row): string => public_url('program-dashboard.php?extract=' . rawurlencode((string) $row['registry_code']) . '#registry-extract'),
+        static fn (array $row): string => (string) ($row['summary'] ?? ''),
+        static fn (array $row): string => (string) ($row['registry_code'] ?? '') . ' · ' . ucwords(str_replace('_', ' ', (string) ($row['category'] ?? '')))
+    );
+
+    $searchRows(
+        'public_marketplace_products',
+        'slug,title,short_desc,detail,category',
+        ['title', 'short_desc', 'detail'],
+        'is_active = 1',
+        'sort_order ASC, id ASC',
+        'Marketplace',
+        static fn (array $row): string => public_url('marketplace.php'),
+        static fn (array $row): string => (string) ($row['short_desc'] ?? ''),
+        static fn (array $row): string => ucwords(str_replace('_', ' ', (string) ($row['category'] ?? '')))
+    );
+
+    $searchRows(
+        'public_gallery',
+        'title,description,location,category,detail',
+        ['title', 'description', 'location', 'detail'],
+        'is_active = 1',
+        'sort_order ASC, id ASC',
+        'Field media',
+        static fn (array $row): string => public_url('gallery.php'),
+        static fn (array $row): string => (string) ($row['description'] ?? ''),
+        static fn (array $row): string => (string) ($row['location'] ?? 'Luwuuna Parish')
+    );
+
+    $searchRows(
+        'public_team_openings',
+        'title,unit_label,engagement_type,responsibilities,eligibility',
+        ['title', 'unit_label', 'responsibilities', 'eligibility'],
+        'is_active = 1',
+        'sort_order ASC, id ASC',
+        'Opportunity',
+        static fn (array $row): string => public_url('opportunities.php#openings'),
+        static fn (array $row): string => (string) ($row['unit_label'] ?? ''),
+        static fn (array $row): string => ucwords(str_replace('_', ' ', (string) ($row['engagement_type'] ?? 'enterprise')))
+    );
+
+    return array_slice($results, 0, 48);
 }
 
 // Every public page renders the "Community Dispatches" form in its footer, so

@@ -27,6 +27,79 @@ function website_admin_https_url(string $value): string
     return filter_var($value, FILTER_VALIDATE_URL) && preg_match('#^https://#i', $value) ? $value : '';
 }
 
+/** Older installs gain the homepage-video column automatically. */
+function website_admin_ensure_hero_video_column(Database $database): void
+{
+    if (!website_admin_table_exists($database, 'public_site_settings')) {
+        return;
+    }
+    if (!website_admin_column_exists($database, 'public_site_settings', 'hero_video_path')) {
+        $database->query("ALTER TABLE `public_site_settings` ADD COLUMN `hero_video_path` varchar(500) NOT NULL DEFAULT '' AFTER `hero_text`");
+    }
+}
+
+/** Store one managed homepage video under media/site/ and return its public path. */
+function website_admin_store_hero_video(array $file): array
+{
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errorCode === UPLOAD_ERR_NO_FILE) return ['', ''];
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        return ['', 'Homepage video: ' . website_admin_upload_error($errorCode)];
+    }
+
+    $temporaryPath = (string) ($file['tmp_name'] ?? '');
+    $originalName = website_admin_clean(basename((string) ($file['name'] ?? 'upload')), 255);
+    if ($temporaryPath === '' || !is_uploaded_file($temporaryPath)) {
+        return ['', 'Homepage video: the upload could not be verified.'];
+    }
+
+    $fileSize = (int) ($file['size'] ?? 0);
+    if ($fileSize < 1 || $fileSize > 50 * 1024 * 1024) {
+        return ['', 'Homepage video must be smaller than 50 MB.'];
+    }
+
+    $mime = website_admin_detect_media_mime($temporaryPath);
+    $extension = match ($mime) {
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'video/ogg' => 'ogv',
+        default => null,
+    };
+    if ($extension === null) {
+        return ['', 'Homepage video: use an MP4, WebM or OGV video file.'];
+    }
+
+    $relativeDirectory = 'media/site';
+    $absoluteDirectory = (defined('PUBLIC_PATH') ? PUBLIC_PATH : dirname(__DIR__, 2))
+        . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativeDirectory);
+    if (!is_dir($absoluteDirectory) && !mkdir($absoluteDirectory, 0755, true) && !is_dir($absoluteDirectory)) {
+        return ['', 'The public media/site directory could not be created.'];
+    }
+
+    try {
+        $filename = 'hero-video-' . bin2hex(random_bytes(10)) . '.' . $extension;
+    } catch (Throwable $exception) {
+        return ['', 'The server could not generate a safe video filename.'];
+    }
+
+    $relativePath = $relativeDirectory . '/' . $filename;
+    $absolutePath = $absoluteDirectory . DIRECTORY_SEPARATOR . $filename;
+    if (!move_uploaded_file($temporaryPath, $absolutePath)) {
+        return ['', 'Homepage video: the server could not save the file.'];
+    }
+
+    return [$relativePath, ''];
+}
+
+function website_admin_hero_video_type(string $path): string
+{
+    return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+        'webm' => 'video/webm',
+        'ogv' => 'video/ogg',
+        default => 'video/mp4',
+    };
+}
+
 function website_admin_ensure_leadership_table(Database $database): void
 {
     $database->query(
@@ -285,6 +358,8 @@ function website_admin_format_bytes(int $bytes): string
     return $bytes . ' bytes';
 }
 
+website_admin_ensure_hero_video_column($db);
+
 $mediaSchemaReady = website_admin_table_exists($db, 'public_update_media');
 $newsletterReady = website_admin_table_exists($db, 'public_newsletter_subscriptions');
 $schemaReady = website_admin_table_exists($db, 'public_site_settings')
@@ -306,6 +381,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && CSRF::validateRequest()) {
         $errors = [];
         if ($organization === '') $errors[] = 'Organization name is required.';
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Enter a valid public contact email.';
+
+        $heroVideoPath = trim((string) ($settings['hero_video_path'] ?? ''));
+        if (isset($_POST['remove_hero_video']) && $_POST['remove_hero_video'] === '1') {
+            if ($heroVideoPath !== '' && is_file(PUBLIC_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $heroVideoPath))) {
+                @unlink(PUBLIC_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $heroVideoPath));
+            }
+            $heroVideoPath = '';
+        }
+        if (isset($_FILES['hero_video']) && (int) ($_FILES['hero_video']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            [$uploadedPath, $uploadError] = website_admin_store_hero_video($_FILES['hero_video']);
+            if ($uploadError !== '') {
+                $errors[] = $uploadError;
+            } elseif ($uploadedPath !== '') {
+                if ($heroVideoPath !== '' && $heroVideoPath !== $uploadedPath && is_file(PUBLIC_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $heroVideoPath))) {
+                    @unlink(PUBLIC_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $heroVideoPath));
+                }
+                $heroVideoPath = $uploadedPath;
+            }
+        }
+
         if (!$errors) {
             $values = [
                 $organization,
@@ -313,6 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && CSRF::validateRequest()) {
                 website_admin_clean($_POST['hero_eyebrow'] ?? '', 160),
                 website_admin_clean($_POST['hero_title'] ?? '', 180),
                 website_admin_clean($_POST['hero_text'] ?? '', 3000),
+                $heroVideoPath,
                 website_admin_clean($_POST['about_summary'] ?? '', 3000),
                 $email,
                 website_admin_clean($_POST['contact_phone'] ?? '', 50),
@@ -323,8 +419,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && CSRF::validateRequest()) {
                 website_admin_https_url((string) ($_POST['instagram_url'] ?? '')),
                 website_admin_https_url((string) ($_POST['youtube_url'] ?? '')),
             ];
-            $columns = 'organization_name=?, tagline=?, hero_eyebrow=?, hero_title=?, hero_text=?, about_summary=?, contact_email=?, contact_phone=?, contact_address=?, facebook_url=?, linkedin_url=?, x_url=?, instagram_url=?, youtube_url=?';
-            $types = 'ssssssssssssss';
+            $columns = 'organization_name=?, tagline=?, hero_eyebrow=?, hero_title=?, hero_text=?, hero_video_path=?, about_summary=?, contact_email=?, contact_phone=?, contact_address=?, facebook_url=?, linkedin_url=?, x_url=?, instagram_url=?, youtube_url=?';
+            $types = 'sssssssssssssss';
             if ($figuresGateReady) {
                 $columns .= ', dashboard_figures_public=?';
                 $values[] = isset($_POST['dashboard_figures_public']) ? '1' : '0';
@@ -1101,15 +1197,35 @@ ob_start();
         <h2 class="text-lg font-bold text-gray-800">Public identity and homepage content</h2>
         <p class="text-sm text-gray-500">These values appear in the public header, homepage and contact page. Sensitive internal information must not be entered here.</p>
     </div>
-    <form method="POST" class="space-y-5">
+    <form method="POST" enctype="multipart/form-data" class="space-y-5">
         <?php echo CSRF::getTokenField(); ?>
         <input type="hidden" name="action" value="save_settings">
+        <input type="hidden" name="MAX_FILE_SIZE" value="52428800">
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div><label class="form-label">Organization name</label><input class="form-control" name="organization_name" maxlength="120" required value="<?php echo htmlspecialchars($settings['organization_name'] ?? 'KYEDI', ENT_QUOTES, 'UTF-8'); ?>"></div>
             <div><label class="form-label">Tagline</label><input class="form-control" name="tagline" maxlength="180" value="<?php echo htmlspecialchars($settings['tagline'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"></div>
             <div class="md:col-span-2"><label class="form-label">Homepage eyebrow</label><input class="form-control" name="hero_eyebrow" maxlength="160" value="<?php echo htmlspecialchars($settings['hero_eyebrow'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"></div>
             <div class="md:col-span-2"><label class="form-label">Homepage title</label><input class="form-control" name="hero_title" maxlength="180" value="<?php echo htmlspecialchars($settings['hero_title'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"></div>
             <div class="md:col-span-2"><label class="form-label">Homepage introduction</label><textarea class="form-control" name="hero_text" rows="3" maxlength="3000"><?php echo htmlspecialchars($settings['hero_text'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea></div>
+            <div class="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                <label class="form-label">Homepage background video</label>
+                <p class="mt-1 text-xs text-gray-500">Upload an MP4, WebM or OGV file (max 50 MB). This replaces the bundled demo video on the homepage hero section.</p>
+                <?php $currentVideo = trim((string) ($settings['hero_video_path'] ?? '')); ?>
+                <?php if ($currentVideo !== ''): ?>
+                    <div class="mt-3 flex items-center gap-3 rounded-md border border-green-200 bg-green-50 px-3 py-2">
+                        <i class="fa-solid fa-circle-check text-green-600"></i>
+                        <span class="text-sm text-green-800">Current video: <?php echo htmlspecialchars(basename($currentVideo), ENT_QUOTES, 'UTF-8'); ?></span>
+                        <video class="ml-auto h-16 rounded shadow-sm" muted preload="metadata" controls>
+                            <source src="<?php echo htmlspecialchars($publicBase . '/' . $currentVideo, ENT_QUOTES, 'UTF-8'); ?>" type="<?php echo htmlspecialchars(website_admin_hero_video_type($currentVideo), ENT_QUOTES, 'UTF-8'); ?>">
+                        </video>
+                    </div>
+                    <label class="mt-2 flex items-center gap-2">
+                        <input class="h-4 w-4 rounded border-gray-300" type="checkbox" name="remove_hero_video" value="1">
+                        <span class="text-sm text-gray-700">Remove this video and revert to the bundled demo video</span>
+                    </label>
+                <?php endif; ?>
+                <input class="mt-3 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700" type="file" name="hero_video" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv">
+            </div>
             <div class="md:col-span-2"><label class="form-label">About summary</label><textarea class="form-control" name="about_summary" rows="3" maxlength="3000"><?php echo htmlspecialchars($settings['about_summary'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea></div>
             <div><label class="form-label">Public email</label><input class="form-control" type="email" name="contact_email" maxlength="150" value="<?php echo htmlspecialchars($settings['contact_email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"></div>
             <div><label class="form-label">Public phone</label><input class="form-control" name="contact_phone" maxlength="50" value="<?php echo htmlspecialchars($settings['contact_phone'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"></div>

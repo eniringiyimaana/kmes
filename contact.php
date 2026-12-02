@@ -52,6 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['public_contact_last_sent'] = time();
             $_SESSION['public_csrf_token'] = bin2hex(random_bytes(32));
             $token = $_SESSION['public_csrf_token'];
+
+            // Allow simple public pages (e.g. donate.php) to receive the
+            // acknowledgement on their own page instead of sending visitors
+            // back to the generic contact form.
+            $redirect = public_clean_text((string) ($_POST['redirect'] ?? ''), 120);
+            if (preg_match('/^[a-z0-9._-]+\.php$/i', $redirect)) {
+                header('Location: ' . public_url($redirect . '?sent=1'));
+                exit;
+            }
+
             $success = true;
             $old = array_map(static fn () => '', $old);
         } else {

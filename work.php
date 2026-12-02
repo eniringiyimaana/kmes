@@ -92,6 +92,9 @@ render_public_header('Our work', 'Explore the practical areas where KYEDI focuse
             <button type="button" class="programs-filter" data-programs-filter="<?php echo e($categoryKey); ?>" role="tab" aria-selected="false"><?php echo e($categoryLabel); ?></button>
             <?php endforeach; ?>
         </div>
+        <span class="section-anchor" id="enterprise-development"></span>
+        <span class="section-anchor" id="skills-for-opportunity"></span>
+        <span class="section-anchor" id="stronger-organisations"></span>
         <div class="programs-grid" data-programs-grid>
             <?php foreach ($programs as $program): ?>
             <?php $programCategory = isset($programCategories[$program['category']]) ? $program['category'] : 'agriculture'; ?>

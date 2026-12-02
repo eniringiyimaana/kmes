@@ -42,8 +42,13 @@ render_public_header('', '', 'home', '');
 ?>
 
 <section class="hero video-hero">
+    <?php
+    $heroVideoPath = trim((string) ($site['hero_video_path'] ?? ''));
+    $heroVideoUrl = $heroVideoPath !== '' ? public_url($heroVideoPath) : public_url('assets/video-of-ed.mp4');
+    $heroVideoMime = $heroVideoPath !== '' ? (match (strtolower(pathinfo($heroVideoPath, PATHINFO_EXTENSION))) { 'webm' => 'video/webm', 'ogv', 'ogg' => 'video/ogg', default => 'video/mp4' }) : 'video/mp4';
+    ?>
     <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-background-video>
-        <source src="<?php echo e(public_url('assets/video-of-ed.mp4')); ?>" type="video/mp4">
+        <source src="<?php echo e($heroVideoUrl); ?>" type="<?php echo e($heroVideoMime); ?>">
         Your browser does not support embedded video.
     </video>
     <div class="container hero-grid video-hero-grid">

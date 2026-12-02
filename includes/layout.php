@@ -19,6 +19,22 @@ function render_public_header(
     $title = $pageTitle === '' ? $organization : $pageTitle . ' | ' . $organization;
     $description = $pageDescription !== '' ? $pageDescription : $site['about_summary'];
     public_canonical_path($canonicalPath);
+
+    // Structured data uses only verified, HTTPS social profiles from settings.
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $organization,
+        'url' => public_url(),
+        'description' => $site['about_summary'],
+    ];
+    $sameAs = [];
+    foreach (['facebook_url', 'instagram_url', 'x_url', 'linkedin_url', 'youtube_url'] as $socialKey) {
+        $socialUrl = public_safe_link((string) ($site[$socialKey] ?? ''));
+        if ($socialUrl !== '') $sameAs[] = $socialUrl;
+    }
+    if ($sameAs !== []) $structuredData['sameAs'] = $sameAs;
+    $jsonLd = json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     ?>
     <!doctype html>
     <html lang="en">
@@ -27,6 +43,7 @@ function render_public_header(
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="<?php echo e($description); ?>">
         <meta name="theme-color" content="#0b3d7b">
+        <?php if ($currentPage === 'search' || $currentPage === '404'): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
         <link rel="icon" href="<?php echo e(public_url('assets/logo-clean.png')); ?>" type="image/png">
         <link rel="icon" href="<?php echo e(public_url('assets/favicon-new.ico')); ?>" sizes="16x16 32x32 48x48">
         <link rel="apple-touch-icon" href="<?php echo e(public_url('assets/apple-touch-icon.png')); ?>">
@@ -39,9 +56,15 @@ function render_public_header(
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
+        <link rel="canonical" href="<?php echo e(public_url($canonicalPath)); ?>">
+        <link rel="alternate" type="application/rss+xml" title="<?php echo e($organization); ?> stories" href="<?php echo e(public_url('feed.php')); ?>">
+        <?php if (is_string($jsonLd)): ?>
+        <script type="application/ld+json"><?php echo $jsonLd; ?></script>
+        <?php endif; ?>
         <title><?php echo e($title); ?></title>
         <link rel="stylesheet" href="<?php echo e(public_url('assets/css/site.css')); ?>">
         <link rel="stylesheet" href="<?php echo e(public_url('assets/css/dispatches.css')); ?>">
+        <link rel="stylesheet" href="<?php echo e(public_url('assets/css/public-extras.css')); ?>">
         <?php foreach ($extraStyles as $extraStyle): ?>
         <link rel="stylesheet" href="<?php echo e(public_url($extraStyle)); ?>">
         <?php endforeach; ?>
@@ -67,45 +90,23 @@ function render_public_header(
                         <small><?php echo e($site['tagline']); ?></small>
                     </span>
                 </a>
+                <form class="header-search" role="search" action="<?php echo e(public_url('search.php')); ?>" method="get">
+                    <label class="sr-only" for="site-search">Search KYEDI</label>
+                    <input id="site-search" name="q" type="search" placeholder="Search stories, work, documents…" autocomplete="off">
+                    <button type="submit" aria-label="Submit search">⌕</button>
+                </form>
                 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
                     <span class="sr-only">Open navigation</span>
                     <span></span><span></span><span></span>
                 </button>
                 <nav class="site-nav" id="site-navigation" aria-label="Main navigation" data-site-nav>
-                    <details class="nav-dropdown about-menu" data-nav-dropdown>
-                        <summary class="<?php echo in_array($currentPage, ['about', 'team', 'board', 'partners', 'approach', 'reports', 'blog'], true) ? 'active' : ''; ?>">About Us</summary>
-                        <div class="dropdown-menu" id="about-navigation">
-                            <a class="<?php echo $currentPage === 'about' ? 'active' : ''; ?>" href="<?php echo e(public_url('about.php')); ?>">About KYEDI</a>
-                            <a class="<?php echo $currentPage === 'approach' ? 'active' : ''; ?>" href="<?php echo e(public_url('approach.php')); ?>">Our approach</a>
-                            <a class="<?php echo $currentPage === 'team' ? 'active' : ''; ?>" href="<?php echo e(public_url('team.php')); ?>">Our team</a>
-                            <a class="<?php echo $currentPage === 'board' ? 'active' : ''; ?>" href="<?php echo e(public_url('board.php')); ?>">Board of Directors</a>
-                            <a class="<?php echo $currentPage === 'partners' ? 'active' : ''; ?>" href="<?php echo e(public_url('partners.php')); ?>">Our partners</a>
-                            <a class="<?php echo $currentPage === 'reports' ? 'active' : ''; ?>" href="<?php echo e(public_url('reports.php')); ?>">Reports &amp; Financials</a>
-                            <a class="<?php echo $currentPage === 'blog' ? 'active' : ''; ?>" href="<?php echo e(public_url('blog.php')); ?>">Blog</a>
-                        </div>
-                    </details>
-                    <div class="nav-dropdown linked-dropdown work-menu" data-nav-dropdown>
-                        <button class="nav-dropdown-label <?php echo $currentPage === 'work' || $currentPage === 'program' ? 'active' : ''; ?>" type="button" aria-expanded="false" aria-controls="work-navigation" data-dropdown-toggle>Our Work</button>
-                        <div class="dropdown-menu" id="work-navigation">
-                            <a href="<?php echo e(public_url('work.php')); ?>">Overview</a>
-                            <a href="<?php echo e(public_url('work.php#enterprise-development')); ?>">Enterprise development</a>
-                            <a href="<?php echo e(public_url('work.php#skills-for-opportunity')); ?>">Skills for opportunity</a>
-                            <a href="<?php echo e(public_url('work.php#stronger-organisations')); ?>">Stronger organisations</a>
-                            <a href="<?php echo e(public_url('work.php#kyedi-pathway')); ?>">The KYEDI pathway</a>
-                        </div>
-                    </div>
-                    <a class="nav-link where-link <?php echo $currentPage === 'where' ? 'active' : ''; ?>" href="<?php echo e(public_url('about.php#where-we-work')); ?>">Where We Work</a>
-                    <div class="nav-dropdown linked-dropdown impact-menu" data-nav-dropdown>
-                        <button class="nav-dropdown-label <?php echo in_array($currentPage, ['impact', 'dashboard', 'research'], true) ? 'active' : ''; ?>" type="button" aria-expanded="false" aria-controls="impact-navigation" data-dropdown-toggle>Our Impact</button>
-                        <div class="dropdown-menu" id="impact-navigation">
-                            <a href="<?php echo e(public_url('impact.php')); ?>">Overview</a>
-                            <a href="<?php echo e(public_url('program-dashboard.php')); ?>">Program Dashboard</a>
-                            <a href="<?php echo e(public_url('gallery.php')); ?>">Gallery</a>
-                            <a href="<?php echo e(public_url('research.php')); ?>">Research</a>
-                        </div>
-                    </div>
-                    <a class="nav-link membership-link <?php echo $currentPage === 'membership' ? 'active' : ''; ?>" href="<?php echo e(public_url('membership.php')); ?>">Join Our Team</a>
-                    <a class="nav-link marketplace-link <?php echo $currentPage === 'marketplace' ? 'active' : ''; ?>" href="<?php echo e(public_url('marketplace.php')); ?>">Marketplace</a>
+                    <a class="nav-link<?php echo $currentPage === 'about' ? ' active' : ''; ?>" href="<?php echo e(public_url('about.php')); ?>">About</a>
+                    <a class="nav-link<?php echo $currentPage === 'work' || $currentPage === 'program' ? ' active' : ''; ?>" href="<?php echo e(public_url('work.php')); ?>">Our Work</a>
+                    <a class="nav-link<?php echo in_array($currentPage, ['impact', 'dashboard'], true) ? ' active' : ''; ?>" href="<?php echo e(public_url('impact.php')); ?>">Impact</a>
+                    <a class="nav-link<?php echo $currentPage === 'gallery' ? ' active' : ''; ?>" href="<?php echo e(public_url('gallery.php')); ?>">Gallery</a>
+                    <a class="nav-link<?php echo $currentPage === 'stories' || $currentPage === 'blog' ? ' active' : ''; ?>" href="<?php echo e(public_url('stories.php')); ?>">Stories</a>
+                    <a class="nav-link<?php echo $currentPage === 'membership' ? ' active' : ''; ?>" href="<?php echo e(public_url('membership.php')); ?>">Join</a>
+                    <a class="nav-link<?php echo $currentPage === 'marketplace' ? ' active' : ''; ?>" href="<?php echo e(public_url('marketplace.php')); ?>">Marketplace</a>
                     <a class="button button-small nav-donate" href="<?php echo e(public_url('donate.php')); ?>">Donate</a>
                 </nav>
             </div>
@@ -118,13 +119,17 @@ function render_public_footer(): void
 {
     $site = public_site_settings();
     $organization = $site['organization_name'];
-    $socialLinks = [
-        'Facebook' => public_safe_link((string) ($site['facebook_url'] ?? '')) ?: 'https://www.facebook.com/',
-        'Instagram' => public_safe_link((string) ($site['instagram_url'] ?? '')) ?: 'https://www.instagram.com/',
-        'X' => public_safe_link((string) ($site['x_url'] ?? '')) ?: 'https://x.com/',
-        'LinkedIn' => public_safe_link((string) ($site['linkedin_url'] ?? '')) ?: 'https://www.linkedin.com/',
-        'YouTube' => public_safe_link((string) ($site['youtube_url'] ?? '')) ?: 'https://www.youtube.com/',
-    ];
+    $socialLinks = [];
+    foreach ([
+        'Facebook' => 'facebook_url',
+        'Instagram' => 'instagram_url',
+        'X' => 'x_url',
+        'LinkedIn' => 'linkedin_url',
+        'YouTube' => 'youtube_url',
+    ] as $network => $settingKey) {
+        $socialUrl = public_safe_link((string) ($site[$settingKey] ?? ''));
+        if ($socialUrl !== '') $socialLinks[$network] = $socialUrl;
+    }
     $dispatchTopics = [
         'all' => 'All Dispatches & Notices',
         'reports' => 'Verified quarterly reports',
@@ -214,6 +219,16 @@ function render_public_footer(): void
                     <a href="<?php echo e(public_url('contact.php')); ?>">Contact us</a>
                 </div>
             </div>
+            <nav class="container footer-utility" aria-label="Public services">
+                <a href="<?php echo e(public_url('search.php')); ?>">Search</a>
+                <a href="<?php echo e(public_url('faq.php')); ?>">FAQ</a>
+                <a href="<?php echo e(public_url('opportunities.php')); ?>">Opportunities</a>
+                <a href="<?php echo e(public_url('events.php')); ?>">Programme calendar</a>
+                <a href="<?php echo e(public_url('testimonials.php')); ?>">Community voices</a>
+                <a href="<?php echo e(public_url('accessibility.php')); ?>">Accessibility</a>
+                <a href="<?php echo e(public_url('cookie-policy.php')); ?>">Cookie policy</a>
+                <a href="<?php echo e(public_url('feed.php')); ?>">RSS</a>
+            </nav>
             <div class="container footer-bottom">
                 <span>© <?php echo date('Y'); ?> <?php echo e($organization); ?>. All rights reserved.</span>
                 <a href="<?php echo e(public_url('privacy.php')); ?>">Privacy</a>
@@ -222,6 +237,13 @@ function render_public_footer(): void
                 <a href="<?php echo e(public_portal_url('login.php')); ?>" rel="nofollow">Staff Login</a>
             </div>
         </footer>
+        <aside class="cookie-notice" data-cookie-notice hidden aria-label="Cookie notice">
+            <h2>Essential cookies only</h2>
+            <p>KYEDI uses one session cookie to keep forms secure and remembers this notice on your device. We do not use advertising or analytics trackers. <a href="<?php echo e(public_url('cookie-policy.php')); ?>">Read the cookie policy</a>.</p>
+            <div class="cookie-actions">
+                <button class="button button-small" type="button" data-cookie-accept>Understood</button>
+            </div>
+        </aside>
     </body>
     </html>
     <?php

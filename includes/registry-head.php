@@ -6,7 +6,7 @@
 .registry-hero{background:linear-gradient(150deg,var(--ky-deep) 0%,var(--ky-forest) 55%,#0a5533 130%);color:#fff;padding:56px 0 60px;position:relative;overflow:hidden}
 .registry-hero::after{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-160px;border:1px solid rgba(230,122,12,.35);border-radius:50%}
 .registry-eyebrow{display:inline-block;background:rgba(230,122,12,.16);border:1px solid rgba(230,122,12,.55);color:#fbbf24;font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:18px}
-.registry-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,4.5vw,3rem);font-weight:700;line-height:1.12;margin:0 0 14px;color:#fff;letter-spacing:-.02em}
+.registry-hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,4.5vw,3rem);font-weight:700;line-height:1.12;margin:0 0 14px;color:#fff;letter-spacing:-.02em}
 .registry-hero p.lead{color:#d6e2f2;max-width:660px;font-size:1.02rem;line-height:1.65}
 .registry-hero p.lead strong{color:#fff}
 .registry-path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:.82rem;font-weight:700;color:#fbbf24}

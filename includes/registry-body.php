@@ -7,7 +7,7 @@
     <div class="registry-hero">
         <div class="container">
             <span class="registry-eyebrow">Public Accountability & Governance Registry</span>
-            <h1 id="registry-title">Transparency, Legal Charters & Farmer Resources</h1>
+            <h2 id="registry-title">Transparency, Legal Charters &amp; Farmer Resources</h2>
             <p class="lead">Access the legal Constitution of KYEDI, audited member savings statements, binding General Assembly resolutions, and technical manuals for youth farmers in <strong>Luwuuna Parish, Kyankwanzi District</strong>.</p>
             <div class="registry-path" aria-label="How to use this registry">
                 <span class="step">1 · Find a record</span><span class="arrow">→</span>

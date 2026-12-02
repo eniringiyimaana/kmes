@@ -7,6 +7,10 @@ require_once __DIR__ . '/includes/layout.php';
 $img = static function (string $id, string $seed): string {
     return 'https://images.unsplash.com/' . $id . '?auto=format&fit=crop&w=900&q=70';
 };
+$isReferenceImage = static function (string $url): bool {
+    return preg_match('#images\.unsplash\.com|picsum\.photos#i', $url) === 1;
+};
+$referenceCount = 0;
 
 $items = [
     [
@@ -144,17 +148,22 @@ $items = [
 ];
 
 $items = public_gallery_items($items);
+$referenceCount = count(array_filter($items, static fn (array $item): bool => $isReferenceImage((string) ($item['image'] ?? ''))));
 $counts = ['all' => count($items)];
 foreach ($items as $entry) { $counts[$entry['category']] = ($counts[$entry['category']] ?? 0) + 1; }
 $cats = ['all' => 'All Field Media', 'agriculture' => 'Agriculture & Poultry', 'brick' => 'Brick & Construction', 'labour' => 'Farm Labour Brigades', 'crafts' => 'Handcrafts & Fiber', 'digital' => 'Digital Hub & Skills', 'governance' => 'Governance & Assembly'];
-render_public_header('Field Gallery', 'Authentic photos of KYEDI youth enterprise work.', 'gallery', 'gallery.php');
+render_public_header('Field Gallery', 'Field media and programme records from KYEDI’s work in Luwuuna Parish.', 'gallery', 'gallery.php');
 ?>
 <section class="gal-hero">
 <div class="container">
 <span class="gal-eyebrow">KYEDI Field Media &amp; Photographic Archive</span>
 <h1>Visual Field Records of Youth Enterprise &amp; Progress</h1>
-<p>Authentic photographic documentation of our daily work across <strong>Luwuuna Parish, Kisala Sub-County, Kyankwanzi District.</strong> Explore brick kiln firings, commercial poultry units, contract farm labour brigades, artisan fiber guilds, and transparent community assemblies.</p>
-<ul class="gal-assure"><li>100% Authentic Field Shifts</li><li>Safeguarding Consent Verified</li><li>Documented under KYEDI Constitution</li></ul>
+<p>A visual record of the activities KYEDI documents across <strong>Luwuuna Parish, Kisala Sub-County, Kyankwanzi District.</strong> Explore brick kiln firings, poultry units, farm labour brigades, handcraft guilds, the digital bureau and community assemblies.</p>
+<?php if ($referenceCount > 0): ?>
+<ul class="gal-assure"><li><?php echo $referenceCount; ?> reference image<?php echo $referenceCount === 1 ? '' : 's'; ?> clearly labelled</li><li>Consent review before publication</li><li>Captions checked with field teams</li></ul>
+<?php else: ?>
+<ul class="gal-assure"><li>Field records from Luwuuna Parish</li><li>Consent review before publication</li><li>Captions checked with field teams</li></ul>
+<?php endif; ?>
 </div>
 </section>
 <section class="gal-controls"><div class="container">
@@ -179,7 +188,7 @@ render_public_header('Field Gallery', 'Authentic photos of KYEDI youth enterpris
 <?php foreach ($items as $i => $it): ?>
 <?php $hay = strtolower($it['title'].' '.$it['desc'].' '.$it['location'].' '.$it['label'].' '.implode(' ', $it['members'])); ?>
 <article class="gal-card" data-reveal data-gal-card data-cat="<?php echo e($it['category']); ?>" data-hay="<?php echo e($hay); ?>" data-idx="<?php echo $i; ?>">
-<div class="gal-media"><span class="gal-tag"><?php echo e($it['label']); ?></span><img src="<?php echo e($it['image']); ?>" alt="<?php echo e($it['title']); ?>" loading="lazy" onerror="this.onerror=null;this.src='<?php echo e($it['fallback']); ?>';"></div>
+<div class="gal-media"><span class="gal-tag"><?php echo e($it['label']); ?></span><?php if ($isReferenceImage((string) ($it['image'] ?? ''))): ?><span class="gal-reference">Reference image</span><?php endif; ?><img src="<?php echo e($it['image']); ?>" alt="<?php echo e($it['title']); ?>" loading="lazy" onerror="this.onerror=null;this.src='<?php echo e($it['fallback']); ?>';"></div>
 <div class="gal-body">
 <div class="gal-meta"><span><?php echo e($it['date']); ?></span><span>·</span><span><?php echo e($it['location']); ?></span></div>
 <h3><?php echo e($it['title']); ?></h3>
@@ -192,7 +201,7 @@ render_public_header('Field Gallery', 'Authentic photos of KYEDI youth enterpris
 <p class="gal-empty" data-gal-empty hidden>No records match. Try another keyword or category.</p>
 </div></section>
 <section class="gal-policy"><div class="container"><div class="gal-policy-card" data-reveal>
-<div><h2>Safeguarding &amp; Ethical Visual Documentation Policy</h2><p>In accordance with the Uganda Data Protection and Privacy Act 2019 and KYEDI safeguarding standards, all individuals featured in our media archives gave voluntary consent. Imagery is curated strictly to demonstrate genuine community productivity, training milestones, and transparent governance without sensationalism.</p></div>
+<div><h2>Safeguarding &amp; Ethical Visual Documentation Policy</h2><p>In line with the Uganda Data Protection and Privacy Act 2019 and KYEDI safeguarding standards, personal images are published only after voluntary consent and review. Records that still use reference imagery are labelled “Reference image” and are not presented as field photographs. Captions are checked with field teams before publication, and concerns can be reported privately through the safeguarding page.</p></div>
 <div class="gal-policy-btns"><a class="button button-accent" href="<?php echo e(public_url('membership.php')); ?>">Join Our Field Teams →</a><a class="button team-ghost" href="<?php echo e(public_url('contact.php')); ?>">Visit Luwuuna Compound</a></div>
 </div></div></section>
 <div class="gal-light" data-gal-light hidden role="dialog" aria-modal="true" aria-label="Photo inspector">

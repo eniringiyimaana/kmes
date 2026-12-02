@@ -2,28 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('[data-site-header]');
     const toggle = document.querySelector('[data-menu-toggle]');
     const navigation = document.querySelector('[data-site-nav]');
-    const dropdownToggles = document.querySelectorAll('[data-dropdown-toggle]');
-    const navDropdowns = document.querySelectorAll('[data-nav-dropdown]');
-
-    const setDropdownOpen = (dropdown, isOpen) => {
-        if (!dropdown) return;
-        dropdown.classList.toggle('is-open', isOpen);
-        if (dropdown.tagName === 'DETAILS') dropdown.open = isOpen;
-        dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', String(isOpen));
-    };
-
-    const closeDropdowns = (except = null) => {
-        navDropdowns.forEach((dropdown) => {
-            if (dropdown !== except) setDropdownOpen(dropdown, false);
-        });
-    };
 
     const closeMenu = () => {
         if (!toggle || !navigation) return;
         toggle.setAttribute('aria-expanded', 'false');
         navigation.classList.remove('is-open');
         document.body.classList.remove('menu-open');
-        closeDropdowns();
     };
 
     if (toggle && navigation) {
@@ -39,53 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (event.key === 'Escape') closeMenu();
         });
     }
-
-    dropdownToggles.forEach((button) => {
-        button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const dropdown = button.closest('[data-nav-dropdown]');
-            setDropdownOpen(dropdown, !dropdown?.classList.contains('is-open'));
-            closeDropdowns(dropdown);
-        });
-    });
-
-    const canOpenDropdownsOnHover = () => window.matchMedia('(min-width: 1121px) and (hover: hover)').matches;
-    const hoverCloseTimers = new WeakMap();
-
-    navDropdowns.forEach((dropdown) => {
-        dropdown.addEventListener('mouseenter', () => {
-            const pendingClose = hoverCloseTimers.get(dropdown);
-            if (pendingClose) {
-                clearTimeout(pendingClose);
-                hoverCloseTimers.delete(dropdown);
-            }
-            if (!canOpenDropdownsOnHover()) return;
-            setDropdownOpen(dropdown, true);
-            closeDropdowns(dropdown);
-        });
-        dropdown.addEventListener('mouseover', () => {
-            const pendingClose = hoverCloseTimers.get(dropdown);
-            if (!pendingClose) return;
-            clearTimeout(pendingClose);
-            hoverCloseTimers.delete(dropdown);
-        });
-        dropdown.addEventListener('mouseleave', (event) => {
-            if (!canOpenDropdownsOnHover() || (event.relatedTarget && dropdown.contains(event.relatedTarget))) return;
-            const pendingClose = setTimeout(() => {
-                hoverCloseTimers.delete(dropdown);
-                if (!dropdown.matches(':hover') && !dropdown.contains(document.activeElement)) setDropdownOpen(dropdown, false);
-            }, 220);
-            hoverCloseTimers.set(dropdown, pendingClose);
-        });
-        dropdown.addEventListener('focusin', () => setDropdownOpen(dropdown, true));
-        dropdown.addEventListener('focusout', (event) => {
-            if (!dropdown.contains(event.relatedTarget)) setDropdownOpen(dropdown, false);
-        });
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-nav-dropdown]')) closeDropdowns();
-    });
 
     const updateHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
     updateHeader();
@@ -247,5 +184,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'ArrowRight') step(1);
         });
         applyGal();
+    }
+
+    // Essential-cookie notice. No tracking is set; this only stores the dismissal.
+    const cookieNotice = document.querySelector('[data-cookie-notice]');
+    const cookieAccept = document.querySelector('[data-cookie-accept]');
+    if (cookieNotice && cookieAccept) {
+        let acknowledged = false;
+        try { acknowledged = localStorage.getItem('kyedi_cookie_notice') === '1'; } catch (error) { acknowledged = false; }
+        if (!acknowledged) cookieNotice.hidden = false;
+        cookieAccept.addEventListener('click', () => {
+            cookieNotice.hidden = true;
+            try { localStorage.setItem('kyedi_cookie_notice', '1'); } catch (error) { /* storage unavailable */ }
+        });
     }
 });
